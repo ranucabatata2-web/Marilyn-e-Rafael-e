@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            transition: background 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(30px, -30px); }
+        }
+
+        body.dark {
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* LOGIN SCREEN */
+        #loginScreen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .login-box {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            padding: 60px 50px;
+            border-radius: 30px;
+            box-shadow: 0 25px 70px rgba(0,0,0,0.3),
+                        inset 0 1px 0 rgba(255,255,255,0.3);
+            text-align: center;
+            max-width: 450px;
+            width: 100%;
+            animation: fadeInScale 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.8) translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        body.dark .login-box {
+            background: rgba(30, 30, 30, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .login-box h1 {
+            font-size: 42px;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #ff6b9d, #c06ce5, #ffa8c5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800;
+            animation: gradientShift 3s ease infinite;
+            background-size: 200% 200%;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .login-box p {
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 35px;
+            font-size: 17px;
+            font-weight: 500;
+        }
+
+        body.dark .login-box p {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 20px;
+            margin: 15px 0;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            font-size: 16px;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background: rgba(255, 255, 255, 0.9);
+            font-weight: 600;
+        }
+
+        .login-box input:focus {
+            outline: none;
+            border-color: #c06ce5;
+            box-shadow: 0 0 0 4px rgba(192, 108, 229, 0.2),
+                        0 8px 25px rgba(192, 108, 229, 0.3);
+            transform: translateY(-2px);
+        }
+
+        body.dark .login-box input {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .login-box button {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(135deg, #ff6b9d, #c06ce5);
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 25px rgba(192, 108, 229, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-box button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .login-box button:hover::before {
+            left: 100%;
+        }
+
+        .login-box button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(192, 108, 229, 0.6);
+        }
+
+        .error-msg {
+            color: #ff6b9d;
+            margin-top: 20px;
+            font-size: 15px;
+            font-weight: 600;
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* LOADING SCREEN */
+        #loadingScreen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            color: white;
+            position: relative;
+            z-index: 1;
+        }
+
+        .spinner {
+            width: 70px;
+            height: 70px;
+            border: 7px solid rgba(255,255,255,0.2);
+            border-top-color: #ff6b9d;
+            border-right-color: #c06ce5;
+            border-radius: 50%;
+            animation: spin 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        #loadingScreen p {
+            margin-top: 30px;
+            font-size: 24px;
+            font-weight: 600;
+            animation: pulse 2s ease infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* MAIN CONTENT */
+        #mainContent {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            animation: fadeIn 1s ease;
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .controls {
+            position: fixed;
+            top: 25px;
+            right: 25px;
+            display: flex;
+            gap: 15px;
+            z-index: 1000;
+        }
+
+        .controls button {
+            width: 60px;
+            height: 60px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(15px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            cursor: pointer;
+            font-size: 28px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        body.dark .controls button {
+            background: rgba(42, 42, 42, 0.6);
+        }
+
+        .controls button:hover {
+            transform: translateY(-5px) rotate(10deg) scale(1.1);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.3);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+            color: white;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .header h1 {
+            font-size: 58px;
+            margin-bottom: 15px;
+            font-weight: 800;
+            animation: floatTitle 3s ease-in-out infinite;
+        }
+
+        @keyframes floatTitle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* TABS */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 50px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 18px 38px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 17px;
+            font-weight: 700;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+            color: white;
+        }
+
+        body.dark .tab-btn {
+            background: rgba(42, 42, 42, 0.4);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #ff6b9d, #c06ce5);
+            color: white;
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 10px 30px rgba(192, 108, 229, 0.5);
+            border-color: transparent;
+        }
+
+        .tab-btn:hover:not(.active) {
+            transform: translateY(-3px);
+            background: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* COUNTER BOX */
+        .counter-box {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            padding: 50px;
+            border-radius: 30px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.2),
+                        inset 0 1px 0 rgba(255,255,255,0.3);
+            margin: 30px auto;
+            max-width: 600px;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .counter-box:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        body.dark .counter-box {
+            background: rgba(30, 30, 30, 0.4);
+        }
+
+        .counter-box .number {
+            font-size: 90px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff6b9d, #c06ce5, #ffa8c5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 20px 0;
+            animation: scaleNumber 2s ease-in-out infinite;
+            background-size: 200% 200%;
+        }
+
+        @keyframes scaleNumber {
+            0%, 100% { transform: scale(1); background-position: 0% 50%; }
+            50% { transform: scale(1.05); background-position: 100% 50%; }
+        }
+
+        .counter-box p {
+            color: white;
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        /* QUOTE BOX */
+        .quote-box {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            padding: 45px;
+            border-radius: 30px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.2),
+                        inset 0 1px 0 rgba(255,255,255,0.3);
+            margin: 40px auto;
+            max-width: 700px;
+            text-align: center;
+            font-size: 24px;
+            font-style: italic;
+            line-height: 1.7;
+            color: white;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .quote-box:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        body.dark .quote-box {
+            background: rgba(30, 30, 30, 0.4);
+        }
+
+        /* MUSIC BUTTON */
+        .music-section {
+            text-align: center;
+            margin: 50px 0;
+        }
+
+        #playMusicBtn {
+            padding: 25px 55px;
+            background: linear-gradient(135deg, #ff6b9d, #c06ce5);
+            border: none;
+            border-radius: 20px;
+            color: white;
+            font-size: 22px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(192, 108, 229, 0.5);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        #playMusicBtn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        #playMusicBtn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        #playMusicBtn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 40px rgba(192, 108, 229, 0.7);
+        }
+
+        #musicStatus {
+            margin-top: 20px;
+            font-size: 17px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .music-hint {
+            margin-top: 15px;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* CAROUSEL */
+        .carousel-container {
+            position: relative;
+            max-width: 900px;
+            margin: 60px auto;
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+
+        .carousel-inner {
+            display: flex;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .carousel-slide {
+            min-width: 100%;
+            aspect-ratio: 16/9;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .carousel-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .carousel-slide:hover img {
+            transform: scale(1.05);
+        }
+
+        .carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255,255,255,0.25);
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            font-size: 32px;
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            color: white;
+            font-weight: bold;
+        }
+
+        .carousel-btn:hover {
+            background: rgba(255,255,255,0.4);
+            transform: translateY(-50%) scale(1.15);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.4);
+        }
+
+        .carousel-btn.prev {
+            left: 25px;
+        }
+
+        .carousel-btn.next {
+            right: 25px;
+        }
+
+        .indicators {
+            text-align: center;
+            padding: 30px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .indicator {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            background: rgba(255,255,255,0.4);
+            border-radius: 50%;
+            margin: 0 8px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid transparent;
+        }
+
+        .indicator:hover {
+            background: rgba(255,255,255,0.7);
+            transform: scale(1.2);
+        }
+
+        .indicator.active {
+            background: linear-gradient(135deg, #ff6b9d, #c06ce5);
+            width: 45px;
+            border-radius: 8px;
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* TIMELINE */
+        .timeline {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .timeline-item {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            padding: 35px;
+            border-radius: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            position: relative;
+            padding-left: 120px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-left: 4px solid #ff6b9d;
+        }
+
+        body.dark .timeline-item {
+            background: rgba(42, 42, 42, 0.4);
+        }
+
+        .timeline-item:hover {
+            transform: translateX(15px) scale(1.02);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+            border-left-color: #c06ce5;
+        }
+
+        .timeline-date {
+            position: absolute;
+            left: 20px;
+            top: 35px;
+            background: linear-gradient(135deg, #ff6b9d, #c06ce5);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 15px;
+            font-size: 14px;
+            font-weight: 800;
+            box-shadow: 0 6px 20px rgba(192, 108, 229, 0.4);
+        }
+
+        .timeline-title {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 15px;
+            color: white;
+        }
+
+        .timeline-description {
+            font-size: 17px;
+            line-height: 1.7;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* MESSAGES */
+        .message-board {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .message-input-area {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            padding: 40px;
+            border-radius: 25px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        body.dark .message-input-area {
+            background: rgba(42, 42, 42, 0.4);
+        }
+
+        .message-input-area h3 {
+            margin-bottom: 20px;
+            font-size: 24px;
+            font-weight: 800;
+            color: white;
+        }
+
+        .message-input-area textarea {
+            width: 100%;
+            padding: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            font-size: 17px;
+            resize: vertical;
+            min-height: 130px;
+            font-family: inherit;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .message-input-area textarea:focus {
+            outline: none;
+            border-color: #c06ce5;
+            box-shadow: 0 0 0 4px rgba(192, 108, 229, 0.2);
+            transform: scale(1.01);
+        }
+
+        body.dark .message-input-area textarea {
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+        }
+
+        .message-input-area button {
+            margin-top: 20px;
+            padding: 16px 40px;
+            background: linear-gradient(135deg, #ff6b9d, #c06ce5);
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 6px 20px rgba(192, 108, 229, 0.4);
+        }
+
+        .message-input-area button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(192, 108, 229, 0.6);
+        }
+
+        .messages-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .message-item {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.2);
+            animation: slideInLeft 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .message-item:hover {
+            transform: translateY(-5px) scale(1.01);
+            box-shadow: 0 15px 45px rgba(0,0,0,0.3);
+        }
+
+        body.dark .message-item {
+            background: rgba(42, 42, 42, 0.4);
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .message-text {
+            font-size: 17px;
+            line-height: 1.8;
+            margin-bottom: 15px;
+            color: white;
+        }
+
+        .message-date {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            text-align: right;
+            font-weight: 600;
+        }
+
+        /* LETTER */
+        .letter-container {
+            max-width: 850px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body.dark .letter-container {
+            background: rgba(30, 30, 30, 0.4);
+        }
+
+        .letter-header {
+            background: linear-gradient(135deg, #ff6b9d, #c06ce5);
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .letter-header::before {
+            content: '💕';
+            position: absolute;
+            font-size: 150px;
+            opacity: 0.1;
+            top: -30px;
+            right: -20px;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .letter-header h2 {
+            font-size: 36px;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 15px;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .letter-to {
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.95);
+            font-style: italic;
+            font-weight: 600;
+        }
+
+        .letter-body {
+            padding: 50px;
+            color: white;
+            line-height: 2;
+            font-size: 18px;
+        }
+
+        .letter-body p {
+            margin-bottom: 25px;
+            text-align: justify;
+            text-indent: 30px;
+        }
+
+        .letter-body p:first-child {
+            font-weight: 700;
+            color: #ff6b9d;
+            font-size: 20px;
+            text-indent: 0;
+            margin-bottom: 30px;
+        }
+
+        .letter-signature {
+            margin-top: 50px;
+            text-align: right;
+            font-style: italic;
+        }
+
+        .letter-signature p {
+            margin-bottom: 10px;
+            text-indent: 0;
+        }
+
+        .signature-name {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ff6b9d, #c06ce5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-family: 'Brush Script MT', cursive;
+        }
+
+        /* QUIZ */
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 38px;
+            }
+            
+            .counter-box {
+                padding: 35px 25px;
+            }
+            
+            .counter-box .number {
+                font-size: 65px;
+            }
+            
+            .counter-box p {
+                font-size: 18px;
+            }
+            
+            .quote-box {
+                padding: 30px 25px;
+                font-size: 19px;
+            }
+            
+            .carousel-container {
+                margin: 40px 10px;
+                border-radius: 20px;
+            }
+            
+            .carousel-btn {
+                width: 45px;
+                height: 45px;
+                font-size: 24px;
+            }
+            
+            .carousel-btn.prev {
+                left: 10px;
+            }
+            
+            .carousel-btn.next {
+                right: 10px;
+            }
+            
+            .indicators {
+                padding: 20px;
+            }
+            
+            .indicator {
+                width: 10px;
+                height: 10px;
+                margin: 0 5px;
+            }
+            
+            .indicator.active {
+                width: 30px;
+            }
+            
+            .timeline {
+                padding: 20px 10px;
+            }
+            
+            .timeline-item {
+                padding: 60px 20px 25px 20px;
+                margin-bottom: 20px;
+            }
+            
+            .timeline-date {
+                left: 50%;
+                transform: translateX(-50%);
+                top: 15px;
+                font-size: 12px;
+                padding: 8px 12px;
+            }
+            
+            .timeline-title {
+                font-size: 20px;
+                text-align: center;
+            }
+            
+            .timeline-description {
+                font-size: 15px;
+                text-align: center;
+            }
+            
+            .controls {
+                top: 15px;
+                right: 15px;
+                gap: 10px;
+            }
+            
+            .controls button {
+                width: 50px;
+                height: 50px;
+                font-size: 24px;
+            }
+            
+            .tabs {
+                gap: 8px;
+                padding: 0 10px;
+            }
+            
+            .tab-btn {
+                padding: 12px 20px;
+                font-size: 14px;
+            }
+            
+            .login-box {
+                padding: 40px 30px;
+                margin: 0 15px;
+            }
+            
+            .login-box h1 {
+                font-size: 34px;
+            }
+            
+            .login-box p {
+                font-size: 15px;
+            }
+            
+            .login-box input,
+            .login-box button {
+                padding: 16px;
+                font-size: 15px;
+            }
+            
+            #playMusicBtn {
+                padding: 20px 35px;
+                font-size: 18px;
+            }
+            
+            #musicStatus {
+                font-size: 15px;
+            }
+            
+            .music-hint {
+                font-size: 13px;
+            }
+            
+            .letter-container {
+                margin: 0 10px;
+                border-radius: 20px;
+            }
+            
+            .letter-header {
+                padding: 30px 20px;
+            }
+            
+            .letter-header h2 {
+                font-size: 28px;
+            }
+            
+            .letter-to {
+                font-size: 17px;
+            }
+            
+            .letter-body {
+                padding: 30px 20px;
+                font-size: 16px;
+                line-height: 1.8;
+            }
+            
+            .letter-body p {
+                margin-bottom: 20px;
+                text-indent: 20px;
+            }
+            
+            .letter-signature {
+                margin-top: 35px;
+            }
+            
+            .signature-name {
+                font-size: 24px;
+            }
+            
+            .quiz-container {
+                padding: 0 10px;
+            }
+            
+            .quiz-score {
+                padding: 25px 20px;
+            }
+            
+            .quiz-score h3 {
+                font-size: 24px;
+            }
+            
+            .score-number {
+                font-size: 48px;
+            }
+            
+            .question-card {
+                padding: 30px 20px;
+                margin-bottom: 20px;
+            }
+            
+            .question-title {
+                font-size: 18px;
+                margin-bottom: 20px;
+            }
+            
+            .quiz-option {
+                padding: 16px;
+                font-size: 15px;
+            }
+            
+            .quiz-result {
+                padding: 16px;
+                font-size: 15px;
+            }
+            
+            #mainContent {
+                padding: 15px 10px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 32px;
+            }
+            
+            .counter-box .number {
+                font-size: 55px;
+            }
+            
+            .quote-box {
+                font-size: 17px;
+                padding: 25px 20px;
+            }
+            
+            .tab-btn {
+                padding: 10px 16px;
+                font-size: 13px;
+            }
+            
+            .carousel-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+            }
+            
+            .login-box {
+                padding: 35px 25px;
+            }
+            
+            .login-box h1 {
+                font-size: 30px;
+            }
+            
+            #playMusicBtn {
+                padding: 18px 30px;
+                font-size: 16px;
+            }
+            
+            .letter-header h2 {
+                font-size: 24px;
+            }
+            
+            .letter-body {
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="loginScreen">
+        <div class="login-box">
+            <h1>💕 Bem-vindo(a)! 💕</h1>
+            <p>Digite a senha para acessar nosso mundo</p>
+            <input type="password" id="passwordInput" placeholder="Digite a senha" autocomplete="off">
+            <button id="loginBtn">Entrar</button>
+            <p class="error-msg" id="errorMsg"></p>
+        </div>
+    </div>
+
+    <div id="loadingScreen" class="hidden">
+        <div class="spinner"></div>
+        <p>Preparando tudo com muito amor...</p>
+    </div>
+
+    <div id="mainContent" class="hidden">
+        <div class="controls">
+            <button id="themeBtn">🌙</button>
+            <button id="musicBtn">🔇</button>
+        </div>
+
+        <div class="header">
+            <h1>💖 Marilyn & Rafael 💖</h1>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="home">🏠 Início</button>
+            <button class="tab-btn" data-tab="about">💝 Sobre Você</button>
+            <button class="tab-btn" data-tab="timeline">📅 Linha do Tempo</button>
+            <button class="tab-btn" data-tab="letter">💌 Carta de Amor</button>
+        </div>
+
+        <div id="tab-home" class="tab-content active">
+            <div class="counter-box">
+                <p style="font-size: 24px; margin-bottom: 10px; font-weight: 600;">Estamos juntos há</p>
+                <div class="number" id="daysCounter">0</div>
+                <p style="font-size: 24px; margin-top: 10px; font-weight: 600;">dias incríveis!</p>
+            </div>
+
+            <div class="quote-box" id="randomQuote">Carregando frase...</div>
+
+            <div class="music-section">
+                <button id="playMusicBtn">🎵 Clique para Tocar Nossa Música 🎵</button>
+                <p id="musicStatus"></p>
+                <p class="music-hint">Clique no botão para iniciar a música romântica 💕</p>
+            </div>
+
+            <div class="carousel-container">
+                <div class="carousel-inner" id="carouselInner"></div>
+                <button class="carousel-btn prev" id="prevBtn">‹</button>
+                <button class="carousel-btn next" id="nextBtn">›</button>
+            </div>
+
+            <div class="indicators" id="indicators"></div>
+        </div>
+
+        <div id="tab-about" class="tab-content">
+            <div class="counter-box" style="max-width: 750px;">
+                <h1 style="font-size: 40px; margin-bottom: 12px; background: linear-gradient(135deg, #ff6b9d, #c06ce5, #ffa8c5); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 800;">
+                    Marilyn
+                </h1>
+                <p style="font-size: 22px; color: white; font-style: italic; font-weight: 600;">
+                    Meu amor ❤️
+                </p>
+            </div>
+
+            <div class="quote-box" style="max-width: 750px; text-align: left;">
+                <h2 style="font-size: 28px; font-weight: 800; margin-bottom: 25px; color: white; text-align: center;">
+                    💖 Informações Pessoais 💖
+                </h2>
+                <p style="margin-bottom: 18px; font-size: 18px;">
+                    <strong style="color: #ff6b9d;">📺 Série:</strong> Culpa Minha
+                </p>
+                <p style="margin-bottom: 18px; font-size: 18px;">
+                    <strong style="color: #ff6b9d;">💕 Coisa que mais gosta:</strong> Rafael
+                </p>
+                <p style="margin-bottom: 18px; font-size: 18px;">
+                    <strong style="color: #ff6b9d;">💋 Dia do primeiro beijo:</strong> 10/12/2024
+                </p>
+                <p style="margin-bottom: 18px; font-size: 18px;">
+                    <strong style="color: #ff6b9d;">✨ Do que gosta de fazer:</strong> Comer, sair pra comprar roupas, ficar agarrada com Rafael (amor)
+                </p>
+                <p style="font-size: 18px;">
+                    <strong style="color: #ff6b9d;">🍽️ Comida favorita:</strong> Macarrão com queijo, açaí, doces
+                </p>
+            </div>
+        </div>
+
+        <div id="tab-timeline" class="tab-content">
+            <div class="timeline" id="timelineContainer"></div>
+        </div>
+
+        <div id="tab-letter" class="tab-content">
+            <div class="letter-container">
+                <div class="letter-header">
+                    <h2>💌 Carta de Amor 💌</h2>
+                    <p class="letter-to">Para: Marilyn</p>
+                </div>
+                <div class="letter-body">
+                    <p>Gata, pra começar quero agradecer a Deus por ter colocado você em minha vida e agradecer você por deixar eu cuidar de você, eu te amoo muito e gosto de cada detalhe bom ou ruim seu, gosto do seu brava e ao mesmo tempo carinhosa e gosto do quanto você se importa e faz de tudo pra me ver bem, você é uma mulher incrível que eu sempre sonhei e sempre admiro por eu ter te encontrado e nossas vidas ter virado uma só, você é meu mundo gata e se eu for ficar aqui falando o quanto você é incrível eu vou ficar até amanha escrevendo e pensando em nos e no que nos planejamos….</p>
+                    
+                    <p>EU TE AMO PRINCESA ❤️❤️ e eu nunca vou cansar de te falar o quanto eu amo você ❤️</p>
+                    
+                    <div class="letter-signature">
+                        <p>Com todo meu amor,</p>
+                        <p class="signature-name">Rafael</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <audio id="bgMusic" loop preload="auto">
+        <source src="https://files.catbox.moe/7ck3xt.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const PASSWORD = 'Love171';
+        const startDate = new Date('2025-05-11');
+        
+        // FOTOS DO CARROSSEL
+        const slides = [
+            "https://i.ibb.co/xqmKYQw1/Whats-App-Image-2026-01-31-at-23-15-36-2.jpg",
+            "https://i.ibb.co/B2gsBdyJ/Whats-App-Image-2026-01-31-at-23-15-36-1.jpg",
+            "https://i.ibb.co/DB4Tjrh/Whats-App-Image-2026-01-31-at-23-15-36.jpg",
+            "https://i.ibb.co/TMggYFck/Whats-App-Image-2026-01-31-at-23-15-35.jpg"
+        ];
+        
+        const quotes = [
+            "Cada momento com você é um presente 💝",
+            "Você é a razão do meu sorriso todos os dias 😊",
+            "Nosso amor é a melhor aventura ❤️",
+            "Com você, todos os dias são especiais ✨",
+            "Você faz meu coração bater mais forte 💓",
+            "Obrigado por ser minha pessoa favorita 🌟",
+            "Nosso amor é único e infinito 💫",
+            "Você é meu lugar favorito no mundo 🏡"
+        ];
+
+        const timelineEvents = [
+            { date: "10/12/2024", title: "💋 Primeiro Beijo", description: "O dia mágico do nosso primeiro beijo! Um momento inesquecível que começou nossa história." },
+            { date: "11/05/2025", title: "🎉 Nosso Primeiro Dia", description: "O dia em que tudo começou oficialmente! Você entrou na minha vida e tudo ficou mais colorido." }
+        ];
+
+
+        let currentSlide = 0;
+        let autoplayInterval;
+        const audio = document.getElementById('bgMusic');
+        const musicBtn = document.getElementById('musicBtn');
+        let musicPlaying = false;
+
+        // LOGIN
+        document.getElementById('loginBtn').addEventListener('click', function() {
+            const input = document.getElementById('passwordInput').value;
+            if (input === PASSWORD) {
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('loadingScreen').classList.remove('hidden');
+                setTimeout(() => {
+                    document.getElementById('loadingScreen').classList.add('hidden');
+                    document.getElementById('mainContent').classList.remove('hidden');
+                    init();
+                }, 2000);
+            } else {
+                document.getElementById('errorMsg').textContent = '❌ Senha incorreta!';
+                setTimeout(() => {
+                    document.getElementById('errorMsg').textContent = '';
+                }, 3000);
+            }
+        });
+
+        document.getElementById('passwordInput').addEventListener('keypress', e => {
+            if (e.key === 'Enter') document.getElementById('loginBtn').click();
+        });
+
+        function init() {
+            updateCounter();
+            setQuote();
+            initCarousel();
+            initTabs();
+            loadTimeline();
+            initMusicButton();
+        }
+
+        function updateCounter() {
+            const days = Math.floor((new Date() - startDate) / (1000 * 60 * 60 * 24));
+            document.getElementById('daysCounter').textContent = days;
+        }
+
+        function setQuote() {
+            document.getElementById('randomQuote').textContent = quotes[Math.floor(Math.random() * quotes.length)];
+        }
+
+        document.getElementById('themeBtn').addEventListener('click', function() {
+            document.body.classList.toggle('dark');
+            this.textContent = document.body.classList.contains('dark') ? '☀️' : '🌙';
+        });
+
+        musicBtn.addEventListener('click', function() {
+            if (musicPlaying) {
+                audio.pause();
+                this.textContent = '🔇';
+                musicPlaying = false;
+            } else {
+                audio.play().then(() => {
+                    this.textContent = '🎵';
+                    musicPlaying = true;
+                }).catch(() => {});
+            }
+        });
+
+        function initTabs() {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    btn.classList.add('active');
+                    document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+                });
+            });
+        }
+
+        function initCarousel() {
+            const inner = document.getElementById('carouselInner');
+            const indicators = document.getElementById('indicators');
+            
+            slides.forEach((src, idx) => {
+                const slide = document.createElement('div');
+                slide.className = 'carousel-slide';
+                slide.innerHTML = `<img src="${src}" alt="Foto ${idx + 1}">`;
+                inner.appendChild(slide);
+
+                const dot = document.createElement('span');
+                dot.className = 'indicator' + (idx === 0 ? ' active' : '');
+                dot.onclick = () => goToSlide(idx);
+                indicators.appendChild(dot);
+            });
+
+            document.getElementById('prevBtn').addEventListener('click', () => changeSlide(-1));
+            document.getElementById('nextBtn').addEventListener('click', () => changeSlide(1));
+            startAutoplay();
+        }
+
+        function updateCarousel() {
+            document.getElementById('carouselInner').style.transform = `translateX(-${currentSlide * 100}%)`;
+            document.querySelectorAll('.indicator').forEach((dot, idx) => {
+                dot.classList.toggle('active', idx === currentSlide);
+            });
+        }
+
+        function changeSlide(dir) {
+            stopAutoplay();
+            currentSlide = (currentSlide + dir + slides.length) % slides.length;
+            updateCarousel();
+            startAutoplay();
+        }
+
+        function goToSlide(idx) {
+            stopAutoplay();
+            currentSlide = idx;
+            updateCarousel();
+            startAutoplay();
+        }
+
+        function startAutoplay() {
+            stopAutoplay();
+            autoplayInterval = setInterval(() => {
+                currentSlide = (currentSlide + 1) % slides.length;
+                updateCarousel();
+            }, 4000);
+        }
+
+        function stopAutoplay() {
+            clearInterval(autoplayInterval);
+        }
+
+        function loadTimeline() {
+            const container = document.getElementById('timelineContainer');
+            timelineEvents.forEach(event => {
+                const item = document.createElement('div');
+                item.className = 'timeline-item';
+                item.innerHTML = `
+                    <div class="timeline-date">${event.date}</div>
+                    <div class="timeline-title">${event.title}</div>
+                    <div class="timeline-description">${event.description}</div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+
+        function initMusicButton() {
+            const playBtn = document.getElementById('playMusicBtn');
+            const statusTxt = document.getElementById('musicStatus');
+            
+            playBtn.addEventListener('click', function() {
+                statusTxt.textContent = '🔄 Iniciando...';
+                statusTxt.style.color = '#fbbf24';
+                
+                audio.volume = 0.5;
+                
+                audio.play()
+                    .then(() => {
+                        statusTxt.textContent = '✅ Música tocando! 🎵';
+                        statusTxt.style.color = '#10b981';
+                        statusTxt.style.fontWeight = 'bold';
+                        playBtn.textContent = '🎵 Música Tocando 🎵';
+                        musicBtn.textContent = '🎵';
+                        musicPlaying = true;
+                    })
+                    .catch(error => {
+                        statusTxt.textContent = '❌ Clique novamente para tocar';
+                        statusTxt.style.color = '#ef4444';
+                        console.error('Erro:', error);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>
